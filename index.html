@@ -14,6 +14,8 @@
         .glass { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,0.3); }
         .nav-active { color: #4f46e5; transform: translateY(-3px); }
         #reader, #billingReader { width: 100%; border-radius: 24px; overflow: hidden; display: none; border: 4px solid #4f46e5; margin-bottom: 1rem; }
+        
+        /* Printing Logic: Sirf Bill Print Hoga */
         @media print { 
             body * { visibility: hidden; } 
             #billModal, #billModal * { visibility: visible; } 
@@ -38,7 +40,7 @@
         <div class="max-w-md mx-auto border-2 border-slate-100 p-6 rounded-3xl shadow-xl bg-white">
             <div class="text-center mb-6">
                 <h2 class="text-2xl font-black text-slate-900 uppercase">LUMARO MART</h2>
-                <p class="text-xs text-slate-500 italic font-medium">Customer Bill / Tax Invoice</p>
+                <p class="text-xs text-slate-500 italic font-medium">Retail Invoice</p>
                 <p id="billTime" class="text-[10px] text-slate-400 mt-1"></p>
             </div>
             <div id="billItems" class="space-y-2 mb-6 min-h-[100px]"></div>
@@ -48,12 +50,10 @@
             </div>
             <div class="mt-8 space-y-3 no-print">
                 <div class="grid grid-cols-2 gap-2">
-                    <button onclick="window.print()" class="bg-slate-900 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 text-sm">🖨️ Print</button>
-                    <button onclick="downloadInvoicePDF()" class="bg-indigo-600 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 text-sm">📄 PDF</button>
+                    <button onclick="safePrint()" class="bg-slate-900 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 text-sm">🖨️ Print</button>
+                    <button onclick="downloadInvoicePDF()" class="bg-indigo-600 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 text-sm">📄 Save PDF</button>
                 </div>
-                <button onclick="shareOnWhatsApp()" class="w-full bg-emerald-500 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-emerald-100">
-                    <span>💬</span> Share Bill on WhatsApp
-                </button>
+                <button onclick="shareOnWhatsApp()" class="w-full bg-emerald-500 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2"><span>💬</span> WhatsApp Bill</button>
                 <button onclick="closeBill()" class="w-full bg-slate-100 py-3 rounded-2xl font-bold text-slate-500 border border-slate-200">Close & New Sale</button>
             </div>
         </div>
@@ -78,7 +78,7 @@
             </div>
 
             <div class="grid gap-4">
-                <input id="pName" type="text" placeholder="Product Name" class="w-full px-4 py-4 rounded-xl bg-slate-50 outline-none font-bold">
+                <input id="pName" type="text" placeholder="Product Name" class="w-full px-4 py-4 rounded-xl bg-slate-50 outline-none font-bold text-slate-700">
                 <div class="flex gap-2">
                     <input id="pBarcode" type="text" placeholder="Barcode ID" class="flex-1 px-4 py-3 rounded-xl bg-slate-50 outline-none text-sm font-semibold">
                     <button onclick="startScanner('pBarcode')" class="bg-indigo-100 text-indigo-600 px-5 rounded-xl font-bold text-xs uppercase">Scan BC</button>
@@ -104,23 +104,23 @@
             <div class="flex justify-between items-center mb-6"><h3 class="font-black text-slate-800 uppercase">Order Items</h3><span id="cartCount" class="text-indigo-600 bg-indigo-50 px-4 py-1 rounded-full text-xs font-bold">0 Items</span></div>
             <div id="cartList" class="space-y-3 mb-6 min-h-[120px]"></div>
             <div class="border-t-2 border-dashed pt-6 flex justify-between items-end">
-                <div><p class="text-[10px] text-slate-400 font-black uppercase tracking-widest">Payable</p><p class="text-3xl font-black text-slate-900 leading-none">₹<span id="totalBill">0</span></p></div>
-                <button onclick="completeSale()" class="bg-indigo-600 text-white px-8 py-4 rounded-2xl font-black shadow-lg shadow-indigo-100 active:scale-95 transition-transform">FINISH</button>
+                <div><p class="text-[10px] text-slate-400 font-black uppercase">Payable</p><p class="text-3xl font-black text-slate-900 leading-none">₹<span id="totalBill">0</span></p></div>
+                <button onclick="completeSale()" class="bg-indigo-600 text-white px-8 py-4 rounded-2xl font-black shadow-lg shadow-indigo-100">FINISH</button>
             </div>
         </div>
     </main>
 
     <main id="historySection" class="p-5 hidden space-y-6 no-print">
         <div class="grid grid-cols-2 gap-4">
-            <div class="bg-indigo-600 p-6 rounded-[32px] text-white shadow-lg"><p class="text-[10px] font-black opacity-80 uppercase tracking-widest">Sales</p><p class="text-3xl font-black">₹<span id="totalDaySale">0</span></p></div>
-            <div class="bg-emerald-500 p-6 rounded-[32px] text-white shadow-lg"><p class="text-[10px] font-black opacity-80 uppercase tracking-widest">Profit</p><p class="text-3xl font-black">₹<span id="totalDayProfit">0</span></p></div>
+            <div class="bg-indigo-600 p-6 rounded-[32px] text-white shadow-lg"><p class="text-[10px] font-black opacity-80 uppercase tracking-widest">Today's Sale</p><p class="text-3xl font-black">₹<span id="totalDaySale">0</span></p></div>
+            <div class="bg-emerald-500 p-6 rounded-[32px] text-white shadow-lg"><p class="text-[10px] font-black opacity-80 uppercase tracking-widest">Today's Profit</p><p class="text-3xl font-black">₹<span id="totalDayProfit">0</span></p></div>
         </div>
-        <button onclick="downloadPDFReport()" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-bold shadow-lg">📄 DOWNLOAD SALES REPORT</button>
+        <button onclick="downloadPDFReport()" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-bold shadow-lg">📄 DOWNLOAD REPORT</button>
         <div id="salesHistory" class="space-y-3 pb-10"></div>
     </main>
 
     <nav class="fixed bottom-6 left-6 right-6 h-20 glass rounded-[30px] shadow-2xl flex items-center justify-around px-4 z-50 no-print border border-slate-200/50">
-        <button onclick="switchTab('stock')" id="btnStock" class="flex flex-col items-center gap-1 nav-active"><span class="text-2xl">📦</span><span class="text-[10px] font-black uppercase">Stock</span></button>
+        <button onclick="switchTab('stock')" id="btnStock" class="flex flex-col items-center gap-1 nav-active font-bold"><span class="text-2xl">📦</span><span class="text-[10px] font-black uppercase">Stock</span></button>
         <button onclick="switchTab('billing')" id="btnBilling" class="flex flex-col items-center gap-1 text-slate-400"><span class="text-2xl">🛒</span><span class="text-[10px] font-black uppercase">Billing</span></button>
         <button onclick="switchTab('history')" id="btnHistory" class="flex flex-col items-center gap-1 text-slate-400"><span class="text-2xl">📈</span><span class="text-[10px] font-black uppercase">Reports</span></button>
     </nav>
@@ -132,6 +132,8 @@
         let cart = [];
         let html5QrCode = null;
         let lastSaleItems = [];
+        let lastScannedBarcode = "";
+        let lastScanTime = 0;
 
         function manualUpload(event) {
             const file = event.target.files[0];
@@ -152,7 +154,7 @@
                 if(target === 'pBarcode') { document.getElementById('pBarcode').value = txt; stopScanner(); }
                 else { addToCart(txt); }
                 if(window.navigator.vibrate) window.navigator.vibrate(50);
-            }).catch(() => { alert("Camera Access Denied!"); stopScanner(); });
+            }).catch(() => { alert("Camera Permission Required!"); stopScanner(); });
         }
 
         async function stopScanner() {
@@ -161,16 +163,30 @@
             if(document.getElementById('stopScannerBtn')) document.getElementById('stopScannerBtn').classList.add('hidden');
         }
 
+        function addToCart(barcode) {
+            const currentTime = Date.now();
+            if (barcode === lastScannedBarcode && (currentTime - lastScanTime < 2500)) return;
+            const idx = inventory.findIndex(p => p.barcode === barcode);
+            if(idx !== -1 && inventory[idx].stock > 0) {
+                inventory[idx].stock--;
+                const cIdx = cart.findIndex(c => c.barcode === barcode);
+                if(cIdx > -1) cart[cIdx].qty++; else cart.push({...inventory[idx], qty: 1});
+                if(window.navigator.vibrate) window.navigator.vibrate(100);
+                lastScannedBarcode = barcode; lastScanTime = currentTime;
+                updateCartUI(); localStorage.setItem('SM_Pro_Stock', JSON.stringify(inventory));
+            } else if (idx !== -1 && inventory[idx].stock <= 0) { alert("Out of Stock!"); }
+        }
+
         function saveProduct() {
             const name = document.getElementById('pName').value.trim();
             const sp = document.getElementById('pSP').value;
             const barcode = document.getElementById('pBarcode').value.trim() || "N/A";
-            if(!name || !sp) return alert("Please fill Name and Price!");
+            if(!name || !sp) return alert("Enter Details!");
             const productData = { name, sp: parseFloat(sp), cp: parseFloat(document.getElementById('pCP').value) || 0, stock: parseInt(document.getElementById('pStock').value) || 0, barcode, img: currentBase64 || "https://via.placeholder.com/150?text=No+Photo" };
             const idx = inventory.findIndex(p => p.barcode === barcode && barcode !== "N/A");
             if(idx > -1) inventory[idx] = productData; else inventory.unshift(productData);
             localStorage.setItem('SM_Pro_Stock', JSON.stringify(inventory));
-            updateInventoryList(); resetForm(); alert("Saved!");
+            updateInventoryList(); resetForm(); alert("Product Saved!");
         }
 
         function resetForm() {
@@ -186,20 +202,10 @@
             list.innerHTML = filtered.map((item, idx) => `
                 <div class="product-card bg-white p-4 rounded-3xl flex items-center gap-4 shadow-sm border border-slate-50">
                     <img src="${item.img}" class="w-14 h-14 rounded-2xl object-cover bg-slate-100">
-                    <div class="flex-1"><p class="font-black text-slate-800 leading-tight">${item.name}</p><p class="text-[10px] font-bold text-slate-400 mt-1">₹${item.sp} | BC: ${item.barcode}</p></div>
+                    <div class="flex-1"><p class="font-black text-slate-800 leading-tight">${item.name}</p><p class="text-[10px] font-bold text-slate-400">₹${item.sp} | BC: ${item.barcode}</p></div>
                     <div class="text-right"><div class="px-3 py-1 rounded-full text-[10px] font-black mb-2 inline-block ${item.stock < 5 ? 'bg-rose-100 text-rose-600' : 'bg-indigo-50 text-indigo-600'}">QTY: ${item.stock}</div>
                     <div class="flex gap-2 justify-end text-[9px] font-black text-slate-400 uppercase"><button onclick="editProduct(${idx})">Edit</button><button onclick="deleteProduct(${idx})" class="text-rose-300">Del</button></div></div>
                 </div>`).join('');
-        }
-
-        function addToCart(barcode) {
-            const idx = inventory.findIndex(p => p.barcode === barcode);
-            if(idx !== -1 && inventory[idx].stock > 0) {
-                inventory[idx].stock--;
-                const cIdx = cart.findIndex(c => c.barcode === barcode);
-                if(cIdx > -1) cart[cIdx].qty++; else cart.push({...inventory[idx], qty: 1});
-                updateCartUI(); localStorage.setItem('SM_Pro_Stock', JSON.stringify(inventory));
-            }
         }
 
         function updateCartUI() {
@@ -231,28 +237,33 @@
             cart = []; updateCartUI(); updateInventoryList(); stopScanner();
         }
 
-        // PDF Generator
+        // --- UPDATED PRINT & PDF LOGIC ---
+        function safePrint() {
+            try {
+                setTimeout(() => { window.print(); }, 500);
+            } catch (e) { alert("डिवाइस प्रिंट सपोर्ट नहीं करता।"); }
+        }
+
         function downloadInvoicePDF() {
             const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'mm', format: [80, 150] });
             doc.setFontSize(14); doc.text("LUMARO MART", 40, 10, {align: 'center'});
             doc.setFontSize(8); doc.text(`Date: ${new Date().toLocaleString()}`, 10, 18);
-            let y = 25; lastSaleItems.forEach(i => { doc.text(`${i.name} (x${i.qty})`, 10, y); doc.text(`${i.sp * i.qty}`, 70, y, {align:'right'}); y += 5; });
+            let y = 25; lastSaleItems.forEach(i => { doc.text(`${i.name} (x${i.qty})`, 10, y); doc.text(`Rs. ${i.sp * i.qty}`, 70, y, {align:'right'}); y += 5; });
             doc.line(5, y, 75, y); y += 7; doc.setFontSize(11); doc.text(`Total: Rs. ${document.getElementById('billFinalAmount').innerText}`, 10, y);
-            doc.save("Invoice.pdf");
+            doc.save(`Bill_${Date.now()}.pdf`);
         }
+        // --- END ---
 
-        // WhatsApp Sharing Function (New)
         function shareOnWhatsApp() {
-            const phone = prompt("Customer का WhatsApp नंबर डालें (बिना 0 या +91 के):");
-            if (!phone) return;
-            let msg = `*LUMARO MART - BILL*%0A---------------------------%0A`;
+            const phone = prompt("Customer Number:"); if (!phone) return;
+            let msg = `*LUMARO MART - BILL*%0A`;
             lastSaleItems.forEach(i => { msg += `• ${i.name} (x${i.qty}) - ₹${i.sp * i.qty}%0A`; });
-            msg += `---------------------------%0A*Total Amount: ₹${document.getElementById('billFinalAmount').innerText}*%0A_Thank you for shopping!_`;
+            msg += `*Total: ₹${document.getElementById('billFinalAmount').innerText}*`;
             window.open(`https://wa.me/91${phone}?text=${msg}`, '_blank');
         }
 
         function closeBill() { document.getElementById('billModal').classList.add('hidden'); }
-        function deleteProduct(index) { if(confirm("Are you sure?")) { inventory.splice(index, 1); localStorage.setItem('SM_Pro_Stock', JSON.stringify(inventory)); updateInventoryList(); } }
+        function deleteProduct(index) { if(confirm("Del?")) { inventory.splice(index, 1); localStorage.setItem('SM_Pro_Stock', JSON.stringify(inventory)); updateInventoryList(); } }
         function editProduct(idx) { const p = inventory[idx]; document.getElementById('pName').value = p.name; document.getElementById('pSP').value = p.sp; document.getElementById('pCP').value = p.cp; document.getElementById('pStock').value = p.stock; document.getElementById('pBarcode').value = p.barcode; document.getElementById('mainPreview').src = p.img; currentBase64 = p.img; window.scrollTo({ top: 0, behavior: 'smooth' }); }
         function downloadPDFReport() { const { jsPDF } = window.jspdf; const doc = new jsPDF(); doc.text("Sales Report", 14, 20); doc.autoTable({ startY: 25, head: [['Time', 'Items', 'Sale', 'Profit']], body: salesHistory.map(s => [s.time, s.items, s.total, s.profit]) }); doc.save("Report.pdf"); }
         function exportToExcel() { let csv = "Product,Barcode,Buy,Sale,Stock\n"; inventory.forEach(p => csv += `"${p.name}","${p.barcode}",${p.cp},${p.sp},${p.stock}\n`); const blob = new Blob([csv], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Stock.csv`; a.click(); }
